@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - MONGODB_URI=mongodb://mongo:27017
+      - DB_NAME=redesocial
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - JWT_EXPIRATION_HOURS=24
+      - PORT=8080
+      - GIN_MODE=release
+      - FIREBASE_CREDENTIALS_PATH=./config/quokka-credentials.json
+      - FIREBASE_STORAGE_BUCKET=${FIREBASE_STORAGE_BUCKET}
+      - MAX_UPLOAD_SIZE=16777216
+      - UPLOAD_FOLDER=./uploads
+    volumes:
+      - ./config:/root/config
+      - ./uploads:/root/uploads
+    depends_on:
+      - mongo
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
